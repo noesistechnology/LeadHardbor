@@ -283,7 +283,10 @@
   border-bottom: none;
 }
 
-.alignRight {
+/* Must out-specify the `.table th, .table td` base rule above, otherwise the
+   header aligns right while the numbers stay left. */
+.table td.alignRight,
+.table th.alignRight {
   text-align: right;
 }
 

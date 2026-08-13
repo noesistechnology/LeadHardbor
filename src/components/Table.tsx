@@ -93,8 +93,10 @@ export default function Table<T>({
               {columns.map((c) => (
                 <th
                   key={c.key}
-                  style={{ width: c.width, textAlign: c.align === 'right' ? 'right' : 'left' }}
-                  className={c.sortValue ? s.sortable : undefined}
+                  style={{ width: c.width }}
+                  className={[c.sortValue && s.sortable, c.align === 'right' && s.alignRight]
+                    .filter(Boolean)
+                    .join(' ')}
                   onClick={c.sortValue ? () => toggleSort(c.key) : undefined}
                   aria-sort={
                     sort?.key === c.key

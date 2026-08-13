@@ -27,6 +27,27 @@ Every request goes to the back-end using a **relative** path (`/user/account/sig
 origin as the API. Open it without a back-end and the pages render, but nothing loads
 and signing in fails.
 
+## Demo mode (no back-end)
+
+Build with `NEXT_PUBLIC_MOCK_API=1` and the app serves itself from canned data in
+`src/lib/mock.ts` — every request is answered locally, nothing goes to the network.
+This is what makes a Vercel preview usable while there is no public API.
+
+Sign in with **Test@Publisher.com** / **Test@Publisher.com0**. Any other credentials
+are rejected the same way the real API rejects them.
+
+```bash
+NEXT_PUBLIC_MOCK_API=1 npm run build
+```
+
+A banner across the top marks the whole site as demo, so its figures cannot be
+mistaken for real ones. Writes (creating a campaign, saving settings, editing a
+postback) are refused rather than pretended, and Google sign-in says it is
+unavailable instead of faking a session.
+
+Leave the variable unset — the default — and none of this is compiled in: no demo
+credentials, no canned data, no banner.
+
 ## Local development
 
 ```bash

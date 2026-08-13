@@ -1,3 +1,5 @@
+import { MOCK_ENABLED, MockError, mockResponse } from './mock'
+
 // A thin wrapper over fetch. Auth is a server-issued cookie (SetAuthClaimsInCookie
 // on the API side), never a bearer token, so every call must send credentials.
 
@@ -53,6 +55,30 @@ async function request<T>(
   path: string,
   options: { body?: unknown; query?: Query } = {}
 ): Promise<T> {
+  // Demo mode short-circuits before any network call. Off unless the build was
+  // made with NEXT_PUBLIC_MOCK_API=1.
+  if (MOCK_ENABLED) {
+    const stringQuery = options.query
+      ? Object.fromEntries(
+          Object.entries(options.query)
+            .filter(([, v]) => v !== undefined && v !== null)
+            .map(([k, v]) => [k, String(v)])
+        )
+      : undefined
+
+    try {
+      const mocked = mockResponse(method, path, options.body, stringQuery)
+      if (mocked !== undefined) {
+        // A tick of latency keeps loading states visible, as with a real API.
+        await new Promise((resolve) => setTimeout(resolve, 120))
+        return mocked as T
+      }
+    } catch (e) {
+      if (e instanceof MockError) throw new HttpError(e.status, e.payload)
+      throw e
+    }
+  }
+
   const response = await fetch(buildUrl(path, options.query), {
     method,
     credentials: 'include',
