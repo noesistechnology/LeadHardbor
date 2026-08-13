@@ -66,6 +66,12 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
 
   async rewrites() {
+    // Development only. These rules are written into routes-manifest.json, and Vercel
+    // honours them even for a static export — shipping them makes every API path
+    // proxy to localhost, which Vercel rejects with DNS_HOSTNAME_RESOLVED_PRIVATE.
+    // In production the API is reached on the same origin, so no rewrite is wanted.
+    if (process.env.NODE_ENV !== 'development') return []
+
     // Two entries per path: the bare endpoint (/environment) and anything below it
     // (/campaign/statistics/5). A single ':path*' rule would not match the bare form.
     return apiPaths.flatMap((path) => [
