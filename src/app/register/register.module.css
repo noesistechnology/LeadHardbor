@@ -1,0 +1,60 @@
+.page {
+  min-height: 100vh;
+  padding: 40px 24px;
+  background: var(--canvas);
+}
+
+.head {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.head h2 {
+  margin: 12px 0 16px;
+}
+
+.steps {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  color: var(--ink-300);
+}
+
+.stepActive {
+  color: var(--green-600);
+  font-weight: 600;
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.row4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.foot {
+  text-align: center;
+  margin: 24px 0 0;
+  color: var(--ink-400);
+}
+
+@media (max-width: 700px) {
+  .row2,
+  .row4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

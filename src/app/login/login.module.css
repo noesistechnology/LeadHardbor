@@ -1,0 +1,72 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+  /* A soft wash rather than flat grey, so the white card lifts off the page. */
+  background: radial-gradient(120% 120% at 50% 0%, #ffffff 0%, var(--canvas-tint) 55%, #e6ecea 100%);
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 40px 36px;
+  box-shadow: var(--shadow-lg);
+}
+
+.head {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.head h2 {
+  margin: 12px 0 4px;
+}
+
+.head p {
+  margin: 0;
+  color: var(--ink-400);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+  color: var(--ink-400);
+  font-size: 13px;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.foot {
+  text-align: center;
+  margin: 24px 0 0;
+  color: var(--ink-400);
+}
+
+.links {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--ink-300);
+}

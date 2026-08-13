@@ -1,0 +1,112 @@
+/* Design tokens. Everything else references these — there is no theme library. */
+:root {
+  --green-50: #eef7ec;
+  --green-100: #d7ecd2;
+  --green-500: #57ba47;
+  --green-600: #4aa33c;
+  --green-700: #3d8832;
+
+  --ink-900: #1f2426;
+  --ink-700: #2f3437;
+  --ink-500: #5c6569;
+  --ink-400: #838d92;
+  --ink-300: #b4bcc0;
+
+  --line: #e6eaec;
+  --line-strong: #d3d9dc;
+
+  --surface: #ffffff;
+  --canvas: #f4f6f7;
+  --canvas-tint: #eef2f1;
+
+  --danger: #d64545;
+  --danger-bg: #fdf0f0;
+  --warning: #b7791f;
+  --warning-bg: #fdf6e7;
+  --success: #2f855a;
+  --success-bg: #eaf6ef;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
+  --shadow-lg: 0 1px 2px rgba(16, 24, 40, 0.04), 0 12px 32px rgba(16, 24, 40, 0.08);
+
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-700);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--ink-900);
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+h1 { font-size: 28px; }
+h2 { font-size: 22px; }
+h3 { font-size: 18px; }
+
+a {
+  color: var(--green-600);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--green-700);
+  text-decoration: underline;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* Visible focus for keyboard users only — a UI library would have handled this. */
+:focus-visible {
+  outline: 2px solid var(--green-500);
+  outline-offset: 2px;
+}
+
+/* Legal pages carry raw markup copied from the old templates. */
+.legal img,
+.legal table {
+  max-width: 100%;
+}
+
+.legal h1,
+.legal h2,
+.legal h3 {
+  margin: 24px 0 8px;
+}
+
+.legal p,
+.legal li {
+  color: var(--ink-500);
+}

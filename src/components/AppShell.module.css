@@ -1,0 +1,148 @@
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sider {
+  width: 232px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 12px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: block;
+  text-align: center;
+  padding: 4px 8px 20px;
+}
+
+.brand img {
+  height: 56px;
+  width: auto;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-500);
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navItem:hover {
+  background: var(--canvas);
+  color: var(--ink-900);
+  text-decoration: none;
+}
+
+.navItemActive,
+.navItemActive:hover {
+  background: var(--green-50);
+  color: var(--green-600);
+  font-weight: 500;
+}
+
+.navIcon {
+  display: flex;
+  width: 18px;
+  justify-content: center;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.logout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  color: var(--ink-500);
+  font-size: 14px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.logout:hover {
+  background: var(--canvas);
+  color: var(--ink-900);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 28px 32px 48px;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+@media (max-width: 860px) {
+  .shell {
+    flex-direction: column;
+  }
+
+  .sider {
+    width: 100%;
+    height: auto;
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 10px 12px;
+  }
+
+  .brand {
+    padding: 0 12px 0 4px;
+  }
+
+  .brand img {
+    height: 34px;
+  }
+
+  .nav {
+    flex-direction: row;
+  }
+
+  .spacer {
+    flex: 0;
+  }
+
+  .main {
+    padding: 20px 16px 40px;
+  }
+}
