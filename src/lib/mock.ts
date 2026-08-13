@@ -1,15 +1,19 @@
 // Demo mode: serves the whole app from canned data so the front-end can be
 // deployed and clicked through without Portal.Api behind it.
 //
-// Enabled only when NEXT_PUBLIC_MOCK_API is set at build time. It must be a
-// NEXT_PUBLIC_ variable: this is a static export, so the value is inlined during
-// `next build` and there is no server to read it later.
+// ON BY DEFAULT in this repository, because this repository exists to be deployed
+// without a back-end. Turn it off with NEXT_PUBLIC_MOCK_API=0 once a real API is
+// reachable on the same origin.
+//
+// It must be a NEXT_PUBLIC_ variable: this is a static export, so the value is
+// inlined during `next build` — there is no server to read it at runtime.
 //
 // Nothing here grants access to anything real. The client-side guard was always
 // cosmetic — the API enforces authorisation itself — so this only unlocks the UI
-// and the numbers below, which are invented.
+// and the numbers below, which are invented. The banner it switches on says so on
+// every page, which is the safeguard against demo figures being read as real.
 
-export const MOCK_ENABLED = process.env.NEXT_PUBLIC_MOCK_API === '1'
+export const MOCK_ENABLED = process.env.NEXT_PUBLIC_MOCK_API !== '0'
 
 /** The only credentials demo mode accepts. */
 const DEMO_EMAIL = 'Test@Publisher.com'

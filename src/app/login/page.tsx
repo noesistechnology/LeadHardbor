@@ -7,7 +7,6 @@ import { useAuth } from '@/components/AuthProvider'
 import GoogleSignInButton from '@/components/GoogleSignInButton'
 import { Alert, Button, Checkbox, Field, Input, PasswordInput } from '@/components/ui'
 import { errorCode } from '@/lib/http'
-import { MOCK_ENABLED } from '@/lib/mock'
 import s from './login.module.css'
 
 // The API distinguishes these three cases; each needs its own wording, the same
@@ -62,16 +61,6 @@ export default function LoginPage() {
 
         {error && <Alert type="error" style={{ marginBottom: 20 }}>{error}</Alert>}
 
-        {/* Shows the demo credentials so the deployed preview is usable by anyone
-            who opens it. Compiled out entirely when demo mode is off. */}
-        {MOCK_ENABLED && (
-          <Alert type="info" style={{ marginBottom: 20 }}>
-            <span>
-              Demo mode — sign in with <strong>Test@Publisher.com</strong> /{' '}
-              <strong>Test@Publisher.com0</strong>
-            </span>
-          </Alert>
-        )}
 
         <GoogleSignInButton />
 

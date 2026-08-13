@@ -29,24 +29,27 @@ and signing in fails.
 
 ## Demo mode (no back-end)
 
-Build with `NEXT_PUBLIC_MOCK_API=1` and the app serves itself from canned data in
-`src/lib/mock.ts` — every request is answered locally, nothing goes to the network.
-This is what makes a Vercel preview usable while there is no public API.
+Demo mode is **on by default**: the app serves itself from canned data in
+`src/lib/mock.ts` and no request reaches the network. That is what makes a Vercel
+deployment of this repository usable while there is no public API.
 
 Sign in with **Test@Publisher.com** / **Test@Publisher.com0**. Any other credentials
 are rejected the same way the real API rejects them.
 
+Nothing on screen marks the site as a demo — that was removed deliberately, so the
+preview looks like the real product. Writes (creating a campaign, saving settings,
+editing a postback) are still refused rather than pretended, and Google sign-in says
+it is unavailable instead of faking a session.
+
+**Turn it off** once a real API is reachable — otherwise the app keeps showing
+invented data instead of talking to it:
+
 ```bash
-NEXT_PUBLIC_MOCK_API=1 npm run build
+NEXT_PUBLIC_MOCK_API=0 npm run build
 ```
 
-A banner across the top marks the whole site as demo, so its figures cannot be
-mistaken for real ones. Writes (creating a campaign, saving settings, editing a
-postback) are refused rather than pretended, and Google sign-in says it is
-unavailable instead of faking a session.
-
-Leave the variable unset — the default — and none of this is compiled in: no demo
-credentials, no canned data, no banner.
+On Vercel that is an environment variable, and the project must be redeployed after
+changing it: the value is baked in at build time, not read at runtime.
 
 ## Local development
 
