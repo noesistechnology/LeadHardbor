@@ -19,6 +19,7 @@ import type {
   SignInCommand,
   SignUpCommand,
   TopEarnings,
+  TopLandingEarnings,
   UpdatePostbackRequest,
   UpdateSettingCommand,
 } from './models'
@@ -65,13 +66,17 @@ export const registerApi = {
 export const accountApi = {
   getPublisher: () => http.get<Publisher>('/user/account/publisher'),
 
-  updateSetting: (command: UpdateSettingCommand) => http.put<unknown>('/user/account/setting', command),
+  updateSetting: (command: UpdateSettingCommand) =>
+    http.put<unknown>('/user/account/setting', command),
 
-  resetPassword: (command: ResetPasswordCommand) => http.put<unknown>('/user/account/password', command),
+  resetPassword: (command: ResetPasswordCommand) =>
+    http.put<unknown>('/user/account/password', command),
 
-  sendConfirmationCode: (payload: unknown) => http.post<unknown>('/user/sendConfirmationCode', payload),
+  sendConfirmationCode: (payload: unknown) =>
+    http.post<unknown>('/user/sendConfirmationCode', payload),
 
-  checkVerificationCode: (payload: unknown) => http.post<unknown>('/user/checkVerificationCode', payload),
+  checkVerificationCode: (payload: unknown) =>
+    http.post<unknown>('/user/checkVerificationCode', payload),
 
   resetPass: (payload: unknown) => http.post<unknown>('/user/resetPass', payload),
 
@@ -124,7 +129,9 @@ export const paymentApi = {
   update: (command: PaymentCommand) => http.post<unknown>('/payment/update', command),
 
   getBySourceId: () =>
-    http.get<{ sourcePayments: PaymentRow[] }>('/source/payments').then((r) => r?.sourcePayments ?? []),
+    http
+      .get<{ sourcePayments: PaymentRow[] }>('/source/payments')
+      .then((r) => r?.sourcePayments ?? []),
 }
 
 export const offerApi = {
@@ -135,7 +142,13 @@ export const offerApi = {
     http.get<{ landing: Landing | null; postKey: string }>(`/campaign/landing/${campaignId}`),
 
   getLandingsByOfferId: (offerId: number) =>
-    http.get<{ landings: Landing[] }>(`/landingsByOfferId/${offerId}`).then((r) => r?.landings ?? []),
+    http
+      .get<{ landings: Landing[] }>(`/landingsByOfferId/${offerId}`)
+      .then((r) => r?.landings ?? []),
+
+  /** Top-earning landing pages for the dashboard. Mirrors /campaign/topEarnings — needs a matching Portal.Api endpoint. */
+  getTopLandingEarnings: (amount: number) =>
+    http.get<TopLandingEarnings>(`/landing/topEarnings/${amount}`),
 }
 
 export const postbackApi = {
@@ -143,7 +156,9 @@ export const postbackApi = {
     http.get<{ postbacks: Postback[] }>('/postback').then((r) => r?.postbacks ?? []),
 
   getByCampaignId: (campaignId: number) =>
-    http.get<{ postbacks: Postback[] }>('/postback', { campaignId }).then((r) => r?.postbacks ?? []),
+    http
+      .get<{ postbacks: Postback[] }>('/postback', { campaignId })
+      .then((r) => r?.postbacks ?? []),
 
   update: (request: UpdatePostbackRequest) => http.put<unknown>('/postback', request),
 

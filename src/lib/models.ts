@@ -1,5 +1,5 @@
-// Shapes copied from ClientApp/src/app/Models/** and from how the Angular
-// components actually read each response. Field casing matches the API exactly.
+// Request and response shapes for Portal.Api, written to match how each endpoint
+// actually answers. Field casing mirrors the API exactly — do not "tidy" it.
 
 // Plain const objects rather than TS enums: the build runs with `erasableSyntaxOnly`,
 // which rejects any syntax that emits runtime code from a type position.
@@ -113,11 +113,36 @@ export interface DailyStatistics {
   dailyReports: DailyReport[]
 }
 
+/** How often a publisher's commission period closes. */
+export type PayoutFrequency = 'Weekly' | 'Biweekly' | 'Monthly'
+
+/**
+ * Payout terms are per-publisher contract data (one is on Weekly Net 7, another
+ * on Monthly Net 30), so the front end cannot derive the next payout date — the
+ * API owns both the terms and the resulting date.
+ *
+ * Pending Portal.Api support: add this to /publisher/getEarnings.
+ */
+export interface PayoutTerms {
+  frequency: PayoutFrequency
+  /** Days after the period closes before payment is sent — the "net" in Net 7. */
+  netDays: number
+  /** Computed server-side from this publisher's own terms. */
+  nextPayoutDate: string | null
+}
+
+/** Human label for a set of terms, e.g. "Weekly, Net 7". */
+export function payoutTermsLabel(terms: PayoutTerms | null | undefined): string {
+  if (!terms) return ''
+  return `${terms.frequency}, Net ${terms.netDays}`
+}
+
 /** /publisher/getEarnings */
 export interface EarningsInfo {
   paidAmount: number
   pendingAmount: number
   paidTill: string | null
+  payoutTerms?: PayoutTerms | null
 }
 
 /** /payment/load */
@@ -138,8 +163,8 @@ export interface PaymentRow {
 
 /**
  * /campaign/topEarnings/:amount — CampaignEarningsInfoDTO.
- * The DTO carries paidAmount/pendingAmount; `totalAmount` is what the old Angular
- * component read, so it is accepted too and preferred when present.
+ * The DTO carries paidAmount/pendingAmount; some responses also send `totalAmount`,
+ * which is accepted and preferred when present.
  */
 export interface TopEarning {
   offerId: number
@@ -155,8 +180,26 @@ export interface TopEarnings {
   campEarnings: TopEarning[]
 }
 
+export interface TopLandingEarning {
+  landingId: number
+  offerId: number
+  landingName: string
+  url: string
+  paidAmount: number
+  pendingAmount: number
+  totalAmount?: number
+}
+
+export interface TopLandingEarnings {
+  landingEarnings: TopLandingEarning[]
+}
+
 /** Sum used on the dashboard when the API does not send an explicit total. */
-export function topEarningTotal(row: TopEarning): number {
+export function topEarningTotal(row: {
+  totalAmount?: number
+  paidAmount?: number
+  pendingAmount?: number
+}): number {
   return row.totalAmount ?? (row.paidAmount ?? 0) + (row.pendingAmount ?? 0)
 }
 
@@ -167,7 +210,15 @@ export interface Campaign {
   offerid: number
   statusid: number
   postkey: string
+  /** Per-campaign token carried on every tracking link. Pending Portal.Api support. */
+  affiliateToken?: string
   hitSubIdField: string
+  /** Extra sub id params, integration type and publisher postback. Pending Portal.Api support. */
+  hitSubId2Field?: string | null
+  hitSubId3Field?: string | null
+  hitSubId4Field?: string | null
+  integrationType?: string | null
+  postbackUrl?: string | null
   landingId: number
   landingUrl: string
 }
@@ -194,7 +245,7 @@ export type CampaignSaved = CampaignWithOffer
 /**
  * What /offers actually returns. Note the response is wrapped in `{ offers: [...] }`
  * and uses `name`/`description`/`payShareShow` — not the `offerName`/`details`
- * naming of the view model the Angular components built on top of it.
+ * naming used by the view model layered on top of it.
  */
 export interface Offer {
   id: number
@@ -255,7 +306,7 @@ export interface Postback {
   link: string
 }
 
-/** The Angular model declares these as strings, so status is compared loosely. */
+/** The API declares these as free-form strings, so status is compared loosely. */
 export const SourcePaymentStatuses = {
   Paid: 'Paid',
   PendingPayment: 'Pending Payment',
@@ -291,7 +342,14 @@ export const SourcePaymentMethod = {
 /** POST /campaign/create and PUT /campaign/update — AddCampaignRequest. */
 export interface AddCampaignRequest {
   Name: string
+  /** subID 1 — the legacy hitSubIdField param. */
   SubId: string
+  /** Extra sub ids, integration type and publisher postback. Pending Portal.Api support. */
+  SubId2?: string
+  SubId3?: string
+  SubId4?: string
+  IntegrationType?: string
+  PostbackUrl?: string
   OfferId: number
   Channel: string
   landingId: number

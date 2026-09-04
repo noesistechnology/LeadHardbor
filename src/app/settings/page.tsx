@@ -95,7 +95,7 @@ function ProfileCard() {
         publisher.refresh()
       },
       onError: (e) => toast.error(errorMessage(e, 'Could not save your settings')),
-    }
+    },
   )
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -113,26 +113,42 @@ function ProfileCard() {
           }}
         >
           <div className={s.row}>
-            <Field label="First name"><Input value={form.firstName} onChange={set('firstName')} /></Field>
-            <Field label="Last name"><Input value={form.lastName} onChange={set('lastName')} /></Field>
+            <Field label="First name">
+              <Input value={form.firstName} onChange={set('firstName')} />
+            </Field>
+            <Field label="Last name">
+              <Input value={form.lastName} onChange={set('lastName')} />
+            </Field>
           </div>
 
-          <Field label="Email" hint="Changing the sign-in address is not supported by this endpoint">
+          {/* Both are read-only server-side; the copy says who to ask instead of
+              naming the endpoint that refuses them. */}
+          <Field label="Email" hint="Contact your affiliate manager to change your sign-in address">
             <Input value={form.email} disabled />
           </Field>
 
           <div className={s.row}>
-            <Field label="Company" hint="Read-only: UpdateSetting has no company field">
+            <Field label="Company" hint="Contact your affiliate manager to update this">
               <Input value={form.company} disabled />
             </Field>
-            <Field label="Phone"><Input value={form.phoneNumber} onChange={set('phoneNumber')} /></Field>
+            <Field label="Phone">
+              <Input value={form.phoneNumber} onChange={set('phoneNumber')} />
+            </Field>
           </div>
 
           <div className={s.quad}>
-            <Field label="City"><Input value={form.city} onChange={set('city')} /></Field>
-            <Field label="State"><Input value={form.state} onChange={set('state')} /></Field>
-            <Field label="Zip"><Input value={form.zipCode} onChange={set('zipCode')} /></Field>
-            <Field label="Country"><Input value={form.country} onChange={set('country')} /></Field>
+            <Field label="City">
+              <Input value={form.city} onChange={set('city')} />
+            </Field>
+            <Field label="State">
+              <Input value={form.state} onChange={set('state')} />
+            </Field>
+            <Field label="Zip">
+              <Input value={form.zipCode} onChange={set('zipCode')} />
+            </Field>
+            <Field label="Country">
+              <Input value={form.country} onChange={set('country')} />
+            </Field>
           </div>
 
           <Button type="submit" variant="primary" loading={save.pending}>
@@ -176,7 +192,12 @@ function PasswordCard() {
         onSubmit={(e) => {
           e.preventDefault()
           setTouched(true)
-          if (!currentPassword || !strongPassword.test(newPassword) || confirmPassword !== newPassword) return
+          if (
+            !currentPassword ||
+            !strongPassword.test(newPassword) ||
+            confirmPassword !== newPassword
+          )
+            return
           void save.run(undefined as never)
         }}
         noValidate

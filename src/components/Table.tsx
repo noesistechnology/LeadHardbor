@@ -24,6 +24,11 @@ interface Props<T> {
   /** Rows per page; omit to render everything without pagination. */
   pageSize?: number
   defaultSort?: { key: string; direction: 'asc' | 'desc' }
+  /**
+   * Totals row, one cell per column (aligned like its column). Covers the FULL
+   * result set, not the visible page — compute it from the same rows you pass in.
+   */
+  footer?: ReactNode[]
 }
 
 /**
@@ -38,6 +43,7 @@ export default function Table<T>({
   empty,
   pageSize,
   defaultSort,
+  footer,
 }: Props<T>) {
   const [sort, setSort] = useState(defaultSort ?? null)
   const [page, setPage] = useState(0)
@@ -61,14 +67,16 @@ export default function Table<T>({
 
   const pageCount = pageSize ? Math.max(1, Math.ceil(sorted.length / pageSize)) : 1
   const current = Math.min(page, pageCount - 1)
-  const visible = pageSize ? sorted.slice(current * pageSize, current * pageSize + pageSize) : sorted
+  const visible = pageSize
+    ? sorted.slice(current * pageSize, current * pageSize + pageSize)
+    : sorted
 
   function toggleSort(key: string) {
     setPage(0)
     setSort((prev) =>
       prev?.key === key
         ? { key, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
-        : { key, direction: 'asc' }
+        : { key, direction: 'asc' },
     )
   }
 
@@ -119,12 +127,25 @@ export default function Table<T>({
               <tr key={rowKey(row, index)}>
                 {columns.map((c) => (
                   <td key={c.key} className={c.align === 'right' ? s.alignRight : undefined}>
-                    {c.render ? c.render(row) : String((row as Record<string, unknown>)[c.key] ?? '')}
+                    {c.render
+                      ? c.render(row)
+                      : String((row as Record<string, unknown>)[c.key] ?? '')}
                   </td>
                 ))}
               </tr>
             ))}
           </tbody>
+          {footer && (
+            <tfoot>
+              <tr>
+                {columns.map((c, i) => (
+                  <td key={c.key} className={c.align === 'right' ? s.alignRight : undefined}>
+                    {footer[i]}
+                  </td>
+                ))}
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
 

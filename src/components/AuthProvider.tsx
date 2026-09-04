@@ -8,8 +8,8 @@ import { setUnauthorizedHandler } from '@/lib/http'
 import { loadEnvironment } from '@/lib/environment'
 
 // The real credential is an HttpOnly cookie issued by Portal.Api, which JavaScript
-// cannot read. `lgns` is only a client-side marker saying a sign-in succeeded —
-// the same trick the Angular app used. Authorisation itself is enforced by the API:
+// cannot read. `lgns` is only a client-side marker saying a sign-in succeeded.
+// Authorisation itself is enforced by the API:
 // any request without the real cookie comes back 401, which clears this marker.
 const MARKER = 'lgns'
 
@@ -79,7 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({ isAuthenticated, ready, signIn, signOut, forgetSession }),
-    [isAuthenticated, ready, signIn, signOut, forgetSession]
+    [isAuthenticated, ready, signIn, signOut, forgetSession],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

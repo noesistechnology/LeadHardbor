@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 
-/** The Angular app redirected every unknown path to /home; this keeps that. */
+/** Every unknown path redirects to /home — the behaviour this portal has always had. */
 export default function NotFound() {
   const router = useRouter()
 

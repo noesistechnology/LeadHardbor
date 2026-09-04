@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 /**
  * Renders the legal copy exactly as written. The source files are byte-for-byte
- * copies of the Angular templates (verified by checksum) and are static markup
+ * copies of the published legal templates (verified by checksum) and are static markup
  * with no bindings, so injecting them is safe: nothing here comes from user
  * input or from the network.
  */

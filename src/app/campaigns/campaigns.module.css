@@ -20,19 +20,32 @@
   gap: 12px;
 }
 
-.offer p {
-  margin: 0;
-  color: var(--ink-500);
-  font-size: 13px;
-  /* Keep every card the same height regardless of copy length. */
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.offer header strong {
+  font-size: 15px;
+  color: var(--ink-900);
 }
 
-.offer a {
+.offer p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-500);
+  font-size: 13px;
+}
+
+.offer > a {
   margin-top: auto;
+}
+
+.preview {
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--ink-400);
+}
+
+.preview:hover {
+  color: var(--green-600);
 }
 
 .code {

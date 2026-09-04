@@ -7,19 +7,99 @@
   color: var(--ink-400);
 }
 
+/* The form is three jobs in sequence: what you promote, how you track it,
+   where conversions get reported. Hairlines separate them without boxing. */
+.section + .section {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.sectionTitle {
+  margin: 0 0 16px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-400);
+}
+
 .row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
+.row4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Shared explainer under a field row; pulls up toward the row it annotates. */
+.note {
+  margin: -6px 0 0;
+  font-size: 12px;
+  color: var(--ink-400);
+}
+
+/* The tracking link is what the publisher came for — give it a surface of
+   its own instead of letting it read as one more input. */
+.linkPanel {
+  margin-top: 20px;
+  padding: 16px;
+  background: var(--canvas-tint);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.linkPanelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.linkPanelTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.linkRow {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.linkRow > :first-child {
+  flex: 1;
+}
+
+.linkHint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--ink-400);
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
 .actions {
   display: flex;
   gap: 12px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
 }
 
 @media (max-width: 700px) {
-  .row {
+  .row,
+  .row4 {
     grid-template-columns: minmax(0, 1fr);
   }
 }

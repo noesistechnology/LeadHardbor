@@ -9,7 +9,14 @@ import { errorMessage } from '@/lib/http'
 
 export default function InsightPage() {
   return (
-    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: 'var(--canvas)' }}>
+    <div
+      style={{
+        minHeight: '100vh',
+        display: 'grid',
+        placeItems: 'center',
+        background: 'var(--canvas)',
+      }}
+    >
       <Suspense fallback={<Spinner />}>
         <InsightExchange />
       </Suspense>

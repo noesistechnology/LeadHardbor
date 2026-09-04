@@ -6,7 +6,7 @@ import type { Column } from '@/components/Table'
 import { Card, Skeleton, Stat, Tag } from '@/components/ui'
 import { earningApi, paymentApi } from '@/lib/api'
 import type { PaymentRow } from '@/lib/models'
-import { SourcePaymentStatuses } from '@/lib/models'
+import { SourcePaymentStatuses, payoutTermsLabel } from '@/lib/models'
 import { useQuery } from '@/lib/useQuery'
 import { formatDate, money, toDate } from '@/lib/format'
 import s from './payments.module.css'
@@ -31,7 +31,8 @@ export default function PaymentsPage() {
       // The API may send this as the string 'Paid' or as a numeric enum depending
       // on how Data.SourcePayment declares it — accept both rather than guess.
       render: (r) => {
-        const paid = (r.status as unknown) === SourcePaymentStatuses.Paid || (r.status as unknown) === 2
+        const paid =
+          (r.status as unknown) === SourcePaymentStatuses.Paid || (r.status as unknown) === 2
         return paid ? <Tag tone="green">Paid</Tag> : <Tag tone="amber">Pending</Tag>
       },
     },
@@ -40,7 +41,7 @@ export default function PaymentsPage() {
       title: 'Total',
       align: 'right',
       sortValue: (r) => r.totalEarnings ?? 0,
-      render: (r) => money(r.totalEarnings),
+      render: (r) => <strong>{money(r.totalEarnings)}</strong>,
     },
   ]
 
@@ -63,6 +64,27 @@ export default function PaymentsPage() {
             <Stat label="Pending balance" value={money(earnings.data?.pendingAmount)} />
           )}
         </Card>
+        <Card>
+          {earnings.loading ? (
+            <Skeleton rows={2} />
+          ) : (
+            // paidTill is a backward-looking watermark ("earnings settled up to
+            // here"), NOT a future payout date — label it for what it is.
+            <Stat label="Paid through" value={formatDate(earnings.data?.paidTill)} />
+          )}
+        </Card>
+        <Card>
+          {earnings.loading ? (
+            <Skeleton rows={2} />
+          ) : (
+            // Date and terms both come from the API — they vary per publisher.
+            <Stat
+              label="Next payout"
+              value={formatDate(earnings.data?.payoutTerms?.nextPayoutDate)}
+              note={payoutTermsLabel(earnings.data?.payoutTerms)}
+            />
+          )}
+        </Card>
       </div>
 
       <Card title="Payment history" flush>
@@ -71,9 +93,20 @@ export default function PaymentsPage() {
           rows={history.data}
           rowKey={(r, i) => `${r.paymentDate}-${i}`}
           loading={history.loading}
-          empty="No payments yet"
+          empty="No payments yet — your first payout appears here once a period closes"
           pageSize={10}
           defaultSort={{ key: 'paymentDate', direction: 'desc' }}
+          footer={
+            history.data?.length
+              ? [
+                  `Total — ${history.data.length} payment${history.data.length === 1 ? '' : 's'}`,
+                  '',
+                  '',
+                  '',
+                  money(history.data.reduce((sum, r) => sum + (r.totalEarnings ?? 0), 0)),
+                ]
+              : undefined
+          }
         />
       </Card>
     </AppShell>

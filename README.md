@@ -11,14 +11,14 @@ from its `wwwroot`.
 There are no UI or data-fetching libraries. The only runtime dependencies are
 `next`, `react` and `react-dom`. Everything else is local:
 
-| Concern | Implementation |
-|---|---|
-| Components | `src/components/ui.tsx` + CSS Modules |
-| Tables (sort, paging) | `src/components/Table.tsx` |
-| Data fetching / caching | `src/lib/useQuery.ts` |
-| HTTP | `fetch`, wrapped in `src/lib/http.ts` |
-| Charts | hand-drawn SVG, `src/components/EarningsChart.tsx` |
-| Dates / numbers | `Intl`, via `src/lib/format.ts` |
+| Concern                 | Implementation                                     |
+| ----------------------- | -------------------------------------------------- |
+| Components              | `src/components/ui.tsx` + CSS Modules              |
+| Tables (sort, paging)   | `src/components/Table.tsx`                         |
+| Data fetching / caching | `src/lib/useQuery.ts`                              |
+| HTTP                    | `fetch`, wrapped in `src/lib/http.ts`              |
+| Charts                  | hand-drawn SVG, `src/components/EarningsChart.tsx` |
+| Dates / numbers         | `Intl`, via `src/lib/format.ts`                    |
 
 ## It does not run on its own
 
@@ -55,30 +55,67 @@ changing it: the value is baked in at build time, not read at runtime.
 
 ```bash
 npm install
-npm run dev          # https://localhost:44496
+npm run dev          # http://localhost:3000 — demo mode, no back end needed
 ```
 
-`npm run dev` serves over HTTPS on purpose: the auth cookie is issued with
+`npm run dev` needs nothing but Node. It runs against the canned data in
+`src/lib/mock.ts`, which is what you want for front-end work.
+
+To work against a real Portal.Api, use the second script:
+
+```bash
+npm run dev:api      # https://localhost:44496
+```
+
+That one serves over HTTPS on purpose: the auth cookie is issued with
 `SameSite=None`, which browsers only accept together with `Secure`. It reuses the
-ASP.NET development certificate from `~/.aspnet/https/`.
+ASP.NET development certificate from `~/.aspnet/https/`, so it only works on a
+machine that runs the back end.
 
 API calls are proxied to `http://localhost:5286` (see `rewrites` in `next.config.ts`).
 Override with `API_URL` if the back-end listens elsewhere:
 
 ```bash
-API_URL=http://localhost:5000 npm run dev
+API_URL=http://localhost:5000 npm run dev:api
 ```
 
 The proxy targets plain HTTP because Node rejects the self-signed ASP.NET development
 certificate; the browser still talks HTTPS to the dev server, which is what the cookie
-needs.
+needs. The proxy is registered only when `NODE_ENV` is `development` — declaring
+`rewrites` at all in a production build makes Next warn on every build and writes the
+rules into `routes-manifest.json`, where a host would try to honour them.
 
-## Build
+## Build and checks
 
 ```bash
 npm run build        # writes out/
-npm run typecheck
+npm run preview      # serves out/ on http://localhost:3000, as the real host would
+
+npm run check        # typecheck + lint + format check, in that order
+npm run typecheck    # tsc --noEmit
+npm run lint         # oxlint
+npm run format       # prettier --write .
 ```
+
+There is no `start` script: a static export has no server of its own. In production
+`out/` is copied into Portal.Api's `wwwroot`; `npm run preview` is the local stand-in.
+
+### Why oxlint and not ESLint
+
+`eslint-config-next` depends on `typescript-eslint`, which declares a peer range of
+`typescript >=4.8.4 <6.1.0` and refuses to load at all against the TypeScript 7 this
+project builds on. oxlint parses TypeScript itself, has the Next and React Hooks rules
+built in, and has no opinion about the compiler version. Swap back once
+typescript-eslint supports TS 7.
+
+Eleven warnings are open on purpose (`react/set-state-in-effect` and `react/refs`).
+They mark props-into-state effects and the latest-ref idiom in `useQuery` — real debt,
+not false positives, but each one needs a behavioural change rather than a rename.
+
+### Configuration
+
+Copy `.env.example` to `.env.local`. Every value there is `NEXT_PUBLIC_*` or build-time
+only, so changing one requires a rebuild — nothing is read at runtime.
 
 ## Hosting requirements
 

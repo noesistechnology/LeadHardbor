@@ -11,7 +11,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  /* Lets a wide control (range switcher) drop under the title on phones
+     instead of squeezing its labels onto two lines. */
+  flex-wrap: wrap;
+  gap: 12px 16px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--line);
 }
@@ -44,7 +47,10 @@
   padding: 0 16px;
   height: 38px;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
   white-space: nowrap;
 }
 
@@ -144,7 +150,9 @@
   background: var(--surface);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .control::placeholder {
@@ -165,6 +173,17 @@
   background: var(--canvas);
   color: var(--ink-400);
   cursor: not-allowed;
+}
+
+/* Read-only values are shown, not edited — tint them so they don't invite typing. */
+.control[readonly] {
+  background: var(--canvas);
+  border-color: var(--line);
+}
+
+.control[readonly]:focus {
+  border-color: var(--line-strong);
+  box-shadow: none;
 }
 
 .controlInvalid,
@@ -263,6 +282,9 @@
   padding: 12px 16px;
   text-align: left;
   border-bottom: 1px solid var(--line);
+  /* Rows never wrap: on narrow screens the table scrolls sideways inside
+     .tableWrap instead of stacking cell text three lines high. */
+  white-space: nowrap;
 }
 
 .table th {
@@ -281,6 +303,15 @@
 
 .table tbody tr:last-child td {
   border-bottom: none;
+}
+
+.table tfoot td {
+  font-weight: 600;
+  color: var(--ink-900);
+  background: var(--canvas-tint);
+  border-top: 1px solid var(--line-strong);
+  border-bottom: none;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Must out-specify the `.table th, .table td` base rule above, otherwise the
@@ -392,8 +423,12 @@
 }
 
 @keyframes shimmer {
-  0% { background-position: 100% 50%; }
-  100% { background-position: 0 50%; }
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -412,7 +447,9 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* --------------------------------------------------------------- layout */
@@ -431,8 +468,29 @@
 .statValue {
   font-size: 24px;
   font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
   color: var(--ink-900);
   font-variant-numeric: tabular-nums;
+}
+
+.statDelta {
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.statNote {
+  font-size: 12px;
+  color: var(--ink-400);
+}
+
+.statDeltaUp {
+  color: var(--success);
+}
+
+.statDeltaDown {
+  color: var(--danger);
 }
 
 .segmented {
@@ -452,6 +510,10 @@
   color: var(--ink-500);
   border-radius: 5px;
   cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .segment:hover {
@@ -523,8 +585,14 @@
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

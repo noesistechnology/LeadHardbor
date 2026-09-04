@@ -19,10 +19,15 @@ export const MOCK_ENABLED = process.env.NEXT_PUBLIC_MOCK_API !== '0'
 const DEMO_EMAIL = 'Test@Publisher.com'
 const DEMO_PASSWORD = 'Test@Publisher.com0'
 
+/** Demo mode pre-fills the sign-in form with these so nobody has to retype them. */
+export const DEMO_CREDENTIALS = { email: DEMO_EMAIL, password: DEMO_PASSWORD }
+
+// All demo campaigns promote the single live offer (Personal Loans US),
+// differing only by traffic channel.
 const CAMPAIGN_NAMES = [
   'Newsletter — Personal Loans US',
-  'Search — Auto Insurance',
-  'Display — Subprime Q3',
+  'Search — Personal Loans US',
+  'Display — Personal Loans US',
   'Email Blast — Weekend',
 ]
 
@@ -32,12 +37,12 @@ function seeded(seed: number): number {
   return x - Math.floor(x)
 }
 
-/** 120 days of plausible daily rows across four campaigns. */
+/** ~13 months of plausible daily rows across four campaigns — enough to cover YTD from any date. */
 function buildDailyReports() {
   const rows = []
   const today = new Date()
 
-  for (let day = 0; day < 120; day++) {
+  for (let day = 0; day < 400; day++) {
     const date = new Date(today)
     date.setDate(date.getDate() - day)
     date.setHours(12, 0, 0, 0)
@@ -53,7 +58,7 @@ function buildDailyReports() {
       const leadsSold = Math.round(leads * (0.35 + seeded(day * 3 + c) * 0.4))
 
       rows.push({
-        offertypeid: [41, 4, 2, 41][c],
+        offertypeid: 41,
         date: date.toISOString(),
         offerId: 100 + c,
         campId: 1 + c,
@@ -91,12 +96,23 @@ const CAMPAIGNS = CAMPAIGN_NAMES.map((name, i) => ({
   id: i + 1,
   name,
   channel: ['email', 'search', 'display', 'email'][i],
-  offerid: 100 + i,
+  offerid: 100,
   statusid: i === 3 ? 1 : 2,
   postkey: `demo-postkey-${1000 + i}`,
-  hitSubIdField: 'subid',
-  landingId: 200 + i,
-  landingUrl: `https://landing.example.com/offer-${100 + i}`,
+  affiliateToken: 'test',
+  hitSubIdField: 'subid1',
+  hitSubId2Field: 'subid2',
+  hitSubId3Field: '',
+  hitSubId4Field: '',
+  integrationType: 'Link',
+  postbackUrl: '',
+  landingId: [200, 201, 202, 200][i],
+  landingUrl: [
+    'https://eazycash.online',
+    'https://lendtrust.net',
+    'https://quicklyfunds.net',
+    'https://eazycash.online',
+  ][i],
 }))
 
 const OFFERS = [
@@ -114,38 +130,47 @@ const OFFERS = [
     redirecturl: 'https://offers.example.com/pl-us',
     statusid: 2,
   },
-  {
-    id: 101,
-    name: 'Auto Insurance',
-    description: 'Auto insurance comparison funnel. Strong performance on search traffic.',
-    leadtypeid: 1,
-    offertypeid: 4,
-    payShare: 0.55,
-    payShareShow: 0.55,
-    payTypeId: 2,
-    rdate: '2026-02-02T00:00:00Z',
-    redirecturl: 'https://offers.example.com/auto',
-    statusid: 2,
-  },
-  {
-    id: 102,
-    name: 'Subprime',
-    description: 'Short-term subprime offer for lower credit tiers.',
-    leadtypeid: 2,
-    offertypeid: 2,
-    payShare: 0.48,
-    payShareShow: 0.48,
-    payTypeId: 2,
-    rdate: '2026-03-21T00:00:00Z',
-    redirecturl: 'https://offers.example.com/subprime',
-    statusid: 2,
-  },
 ]
 
+// One offer, many landing pages: each LP is a separate domain running the
+// same personal-loans funnel. Publishers pick the LP they want to promote.
 const LANDINGS = [
-  { id: 200, uid: 'demo-1', rdate: '2026-01-20T00:00:00Z', statusid: 2, offerid: 100, rank: 1, name: 'Classic form', url: 'https://landing.example.com/classic', thumbMediaid: 0, mediaContent: '' },
-  { id: 201, uid: 'demo-2', rdate: '2026-01-22T00:00:00Z', statusid: 2, offerid: 100, rank: 2, name: 'Short form', url: 'https://landing.example.com/short', thumbMediaid: 0, mediaContent: '' },
-  { id: 202, uid: 'demo-3', rdate: '2026-02-05T00:00:00Z', statusid: 2, offerid: 101, rank: 1, name: 'Quote page', url: 'https://landing.example.com/quote', thumbMediaid: 0, mediaContent: '' },
+  {
+    id: 200,
+    uid: 'demo-1',
+    rdate: '2026-01-20T00:00:00Z',
+    statusid: 2,
+    offerid: 100,
+    rank: 1,
+    name: 'eazycash.online',
+    url: 'https://eazycash.online',
+    thumbMediaid: 0,
+    mediaContent: '',
+  },
+  {
+    id: 201,
+    uid: 'demo-2',
+    rdate: '2026-01-22T00:00:00Z',
+    statusid: 2,
+    offerid: 100,
+    rank: 2,
+    name: 'lendtrust.net',
+    url: 'https://lendtrust.net',
+    thumbMediaid: 0,
+    mediaContent: '',
+  },
+  {
+    id: 202,
+    uid: 'demo-3',
+    rdate: '2026-02-05T00:00:00Z',
+    statusid: 2,
+    offerid: 100,
+    rank: 3,
+    name: 'quicklyfunds.net',
+    url: 'https://quicklyfunds.net',
+    thumbMediaid: 0,
+    mediaContent: '',
+  },
 ]
 
 const POSTBACKS = [
@@ -191,18 +216,55 @@ const PUBLISHER = {
   displayNameFull: 'Test Publisher',
 }
 
+/**
+ * Weekly periods close Sunday; payment follows `netDays` later. Computed from
+ * today so the demo keeps looking live instead of pinning a stale date.
+ */
+function nextWeeklyPayout(netDays: number): string {
+  const close = new Date()
+  close.setUTCHours(0, 0, 0, 0)
+  // 0 = Sunday. Always move to the next close, never today's.
+  close.setUTCDate(close.getUTCDate() + ((7 - close.getUTCDay()) % 7 || 7))
+  close.setUTCDate(close.getUTCDate() + netDays)
+  return close.toISOString()
+}
+
 const PAYMENTS = [
-  { paymentDate: '2026-08-01T00:00:00Z', status: 'Paid', comissionDates: 'Jul 1 – Jul 31', totalEarnings: 6240.18, paymentAccount: 'Wire •••• 4471' },
-  { paymentDate: '2026-07-01T00:00:00Z', status: 'Paid', comissionDates: 'Jun 1 – Jun 30', totalEarnings: 5810.44, paymentAccount: 'Wire •••• 4471' },
-  { paymentDate: '2026-06-01T00:00:00Z', status: 'Paid', comissionDates: 'May 1 – May 31', totalEarnings: 6369.93, paymentAccount: 'Wire •••• 4471' },
-  { paymentDate: '2026-09-01T00:00:00Z', status: 'Pending Payment', comissionDates: 'Aug 1 – Aug 31', totalEarnings: 3127.60, paymentAccount: 'Wire •••• 4471' },
+  {
+    paymentDate: '2026-08-01T00:00:00Z',
+    status: 'Paid',
+    comissionDates: 'Jul 1 – Jul 31',
+    totalEarnings: 6240.18,
+    paymentAccount: 'Wire •••• 4471',
+  },
+  {
+    paymentDate: '2026-07-01T00:00:00Z',
+    status: 'Paid',
+    comissionDates: 'Jun 1 – Jun 30',
+    totalEarnings: 5810.44,
+    paymentAccount: 'Wire •••• 4471',
+  },
+  {
+    paymentDate: '2026-06-01T00:00:00Z',
+    status: 'Paid',
+    comissionDates: 'May 1 – May 31',
+    totalEarnings: 6369.93,
+    paymentAccount: 'Wire •••• 4471',
+  },
+  {
+    paymentDate: '2026-09-01T00:00:00Z',
+    status: 'Pending Payment',
+    comissionDates: 'Aug 1 – Aug 31',
+    totalEarnings: 3127.6,
+    paymentAccount: 'Wire •••• 4471',
+  },
 ]
 
 /** Thrown by the mock to mimic the API's own error envelope. */
 export class MockError extends Error {
   constructor(
     readonly status: number,
-    readonly payload: { succeeded: boolean; errors: Array<{ code: string; description: string }> }
+    readonly payload: { succeeded: boolean; errors: Array<{ code: string; description: string }> },
   ) {
     super(payload.errors[0]?.description ?? 'Mock error')
   }
@@ -223,7 +285,7 @@ export function mockResponse(
   method: string,
   path: string,
   body: unknown,
-  query: Record<string, string> | undefined
+  query: Record<string, string> | undefined,
 ): unknown {
   const post = method === 'POST'
 
@@ -244,7 +306,9 @@ export function mockResponse(
     // Social sign-in cannot be faked meaningfully; say so rather than pretend.
     throw new MockError(400, {
       succeeded: false,
-      errors: [{ code: 'InvalidLogin', description: 'Google sign-in is unavailable in demo mode.' }],
+      errors: [
+        { code: 'InvalidLogin', description: 'Google sign-in is unavailable in demo mode.' },
+      ],
     })
   }
 
@@ -252,8 +316,8 @@ export function mockResponse(
   if (path === '/user/account/checkEmailDistinct') return true
   if (path === '/publisher/getInstantMessageTypes') {
     return [
-      { id: 8, name: 'Skype' },
       { id: 9, name: 'Telegram' },
+      { id: 10, name: 'Teams' },
     ]
   }
   if (path === '/marketing/getMarketingMethods') {
@@ -273,7 +337,32 @@ export function mockResponse(
   }
 
   if (path === '/publisher/getEarnings') {
-    return { sourceId: 4821, paidAmount: 18420.55, pendingAmount: 3127.6, paidTill: '2026-09-01T00:00:00Z' }
+    return {
+      sourceId: 4821,
+      paidAmount: 18420.55,
+      pendingAmount: 3127.6,
+      paidTill: '2026-09-01T00:00:00Z',
+      // The real API computes this from the publisher's own contract; the demo
+      // publisher is on Weekly Net 7.
+      payoutTerms: {
+        frequency: 'Weekly',
+        netDays: 7,
+        nextPayoutDate: nextWeeklyPayout(7),
+      },
+    }
+  }
+
+  if (path.startsWith('/landing/topEarnings/')) {
+    return {
+      landingEarnings: LANDINGS.map((l, i) => ({
+        landingId: l.id,
+        offerId: l.offerid,
+        landingName: l.name,
+        url: l.url,
+        paidAmount: Math.round((2150 - i * 520) * 100) / 100,
+        pendingAmount: Math.round((560 - i * 130) * 100) / 100,
+      })),
+    }
   }
 
   if (path.startsWith('/campaign/topEarnings/')) {
@@ -331,8 +420,8 @@ export function mockResponse(
       BenefPostal: '78701',
       BenefCountry: 'United States',
       AccType: 'Checking',
-      AccAba: '•••••••',
-      AccNumber: '•••• 4471',
+      AccAba: '123456789',
+      AccNumber: '558200194471',
       BankName: 'Demo Bank',
       BankAddress: '1 Demo Plaza',
       BankCity: 'Austin',

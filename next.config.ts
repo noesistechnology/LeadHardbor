@@ -13,6 +13,7 @@ const apiPaths = [
   '/offers',
   '/landingsByCampaignId',
   '/landingsByOfferId',
+  '/landing/topEarnings',
   '/postback',
   '/metrics',
   '/api/campaign',
@@ -44,6 +45,15 @@ const apiPaths = [
 // cookie needs; only this hop is plain.
 const apiTarget = process.env.API_URL ?? 'http://localhost:5286'
 
+const isDev = process.env.NODE_ENV === 'development'
+
+// Two entries per path: the bare endpoint (/environment) and anything below it
+// (/campaign/statistics/5). A single ':path*' rule would not match the bare form.
+const apiRewrites = apiPaths.flatMap((path) => [
+  { source: path, destination: `${apiTarget}${path}` },
+  { source: `${path}/:path*`, destination: `${apiTarget}${path}/:path*` },
+])
+
 const nextConfig: NextConfig = {
   // The app ships as plain files served by Portal.Api from wwwroot — no Node
   // process in production. This is why there are no server components or
@@ -65,20 +75,12 @@ const nextConfig: NextConfig = {
 
   typedRoutes: true,
 
-  async rewrites() {
-    // Development only. These rules are written into routes-manifest.json, and Vercel
-    // honours them even for a static export — shipping them makes every API path
-    // proxy to localhost, which Vercel rejects with DNS_HOSTNAME_RESOLVED_PRIVATE.
-    // In production the API is reached on the same origin, so no rewrite is wanted.
-    if (process.env.NODE_ENV !== 'development') return []
-
-    // Two entries per path: the bare endpoint (/environment) and anything below it
-    // (/campaign/statistics/5). A single ':path*' rule would not match the bare form.
-    return apiPaths.flatMap((path) => [
-      { source: path, destination: `${apiTarget}${path}` },
-      { source: `${path}/:path*`, destination: `${apiTarget}${path}/:path*` },
-    ])
-  },
+  // The proxy is a development-only convenience, and `rewrites` is spelled at all
+  // only when it is actually in use. Declaring it unconditionally — even as a
+  // function returning [] — makes every production build print "rewrites will not
+  // work with output: export", and writes the rules into routes-manifest.json,
+  // where Vercel honours them and every API path resolves to localhost.
+  ...(isDev ? { rewrites: async () => apiRewrites } : {}),
 }
 
 export default nextConfig

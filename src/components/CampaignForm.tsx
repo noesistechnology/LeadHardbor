@@ -9,6 +9,7 @@ import { useToast } from './Toast'
 import { campaignApi, offerApi } from '@/lib/api'
 import type { AddCampaignRequest } from '@/lib/models'
 import { useMutation, useQuery } from '@/lib/useQuery'
+import { buildTrackingLink } from '@/lib/tracking'
 import { errorMessage } from '@/lib/http'
 import s from './CampaignForm.module.css'
 
@@ -27,6 +28,11 @@ export default function CampaignForm({ mode }: { mode: 'create' | 'edit' }) {
 
   const [name, setName] = useState('')
   const [subId, setSubId] = useState('')
+  const [subId2, setSubId2] = useState('')
+  const [subId3, setSubId3] = useState('')
+  const [subId4, setSubId4] = useState('')
+  const [integrationType, setIntegrationType] = useState('Link')
+  const [postbackUrl, setPostbackUrl] = useState('')
   const [offerId, setOfferId] = useState<number | ''>('')
   const [landingId, setLandingId] = useState<number | ''>('')
   const [channel, setChannel] = useState('')
@@ -35,6 +41,7 @@ export default function CampaignForm({ mode }: { mode: 'create' | 'edit' }) {
   const [touched, setTouched] = useState(false)
   const [nameTaken, setNameTaken] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [trackingLink, setTrackingLink] = useState<string | null>(null)
 
   const offers = useQuery(() => offerApi.getOffers(), [])
 
@@ -47,18 +54,67 @@ export default function CampaignForm({ mode }: { mode: 'create' | 'edit' }) {
     enabled: offerId !== '',
   })
 
-  // Arriving from an offer card: /campaign/new?offerId=123 preselects it.
+  // Arriving from a landing-page card: /campaign/new?offerId=123&landingId=456
+  // preselects both the offer and the landing.
   useEffect(() => {
     if (isEdit) return
     const preset = Number(params.get('offerId'))
     if (Number.isFinite(preset) && preset > 0) setOfferId(preset)
+    const presetLanding = Number(params.get('landingId'))
+    if (Number.isFinite(presetLanding) && presetLanding > 0) setLandingId(presetLanding)
   }, [isEdit, params])
+
+  // Single-offer network: there is no offer picker. When nothing chose the
+  // offer (no query preset, not editing), default to the catalogue's first.
+  useEffect(() => {
+    if (offerId === '' && offers.data?.length) setOfferId(offers.data[0].id)
+  }, [offerId, offers.data])
+
+  // The landing page is picked on the Campaigns screen (the Create campaign
+  // button sits under a landing's name), so here it's resolved, not chosen.
+  // Bare /campaign/new falls back to the offer's first landing.
+  useEffect(() => {
+    if (landingId === '' && landings.data?.length) setLandingId(landings.data[0].id)
+  }, [landingId, landings.data])
+
+  const selectedLanding = (landings.data ?? []).find((l) => l.id === landingId)
+
+  // --- tracking-link constructor -------------------------------------------
+  // The affiliate token is generated when the campaign is created ('test' until
+  // Portal.Api issues real ones); each filled subID becomes vN={publisher param}.
+  const linkBase = landingUrl.trim() || selectedLanding?.url || ''
+  const affiliateToken = campaign.data?.affiliateToken ?? 'test'
+
+  function updateTrackingLink() {
+    setTrackingLink(
+      buildTrackingLink({
+        baseUrl: linkBase,
+        affiliateToken,
+        subIds: [subId, subId2, subId3, subId4],
+      }),
+    )
+  }
+
+  // Before the first "Update tracking link" click, show base + token only.
+  const displayLink =
+    trackingLink ?? buildTrackingLink({ baseUrl: linkBase, affiliateToken, subIds: [] })
+
+  async function copyTrackingLink() {
+    if (!displayLink) return
+    await navigator.clipboard.writeText(displayLink)
+    toast.success('Tracking link copied')
+  }
 
   useEffect(() => {
     const c = campaign.data
     if (!c) return
     setName(c.name ?? '')
     setSubId(c.hitSubIdField ?? '')
+    setSubId2(c.hitSubId2Field ?? '')
+    setSubId3(c.hitSubId3Field ?? '')
+    setSubId4(c.hitSubId4Field ?? '')
+    setIntegrationType(c.integrationType || 'Link')
+    setPostbackUrl(c.postbackUrl ?? '')
     setOfferId(c.offerid)
     setLandingId(c.landingId ?? '')
     setChannel(String(c.channel ?? ''))
@@ -75,7 +131,7 @@ export default function CampaignForm({ mode }: { mode: 'create' | 'edit' }) {
         router.replace(`/campaign/?id=${saved?.id ?? campaignId}` as never)
       },
       onError: (e) => setError(errorMessage(e, 'Could not save this campaign')),
-    }
+    },
   )
 
   /** Uniqueness is the API's call; skip it when editing and the name is unchanged. */
@@ -92,12 +148,12 @@ export default function CampaignForm({ mode }: { mode: 'create' | 'edit' }) {
     }
   }
 
-  const nameError = touched && !name.trim()
-    ? 'Give the campaign a name'
-    : nameTaken
-      ? 'A campaign with this name already exists'
-      : undefined
-  const offerError = touched && offerId === '' ? 'Pick an offer' : undefined
+  const nameError =
+    touched && !name.trim()
+      ? 'Give the campaign a name'
+      : nameTaken
+        ? 'A campaign with this name already exists'
+        : undefined
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault()
@@ -108,6 +164,11 @@ export default function CampaignForm({ mode }: { mode: 'create' | 'edit' }) {
     await save.run({
       Name: name,
       SubId: subId,
+      SubId2: subId2,
+      SubId3: subId3,
+      SubId4: subId4,
+      IntegrationType: integrationType,
+      PostbackUrl: postbackUrl,
       OfferId: Number(offerId),
       Channel: channel,
       landingId: landingId === '' ? 0 : Number(landingId),
@@ -131,79 +192,199 @@ export default function CampaignForm({ mode }: { mode: 'create' | 'edit' }) {
 
       <PageHeader title={isEdit ? 'Edit campaign' : 'New campaign'} />
 
-      {error && <Alert type="error" style={{ marginBottom: 16 }}>{error}</Alert>}
+      {error && (
+        <Alert type="error" style={{ marginBottom: 16 }}>
+          {error}
+        </Alert>
+      )}
 
       <Card style={{ maxWidth: 760 }}>
         {isEdit && campaign.loading ? (
           <Skeleton rows={6} />
         ) : (
           <form onSubmit={onSubmit} noValidate>
-            <Field label="Campaign name" error={nameError} htmlFor="name">
-              <Input
-                id="name"
-                value={name}
-                invalid={Boolean(nameError)}
-                onChange={(e) => setName(e.target.value)}
-                onBlur={(e) => void checkName(e.target.value)}
-              />
-            </Field>
-
-            <div className={s.row}>
-              <Field label="Offer" error={offerError} htmlFor="offer">
-                <Select
-                  id="offer"
-                  placeholder="Select an offer"
-                  invalid={Boolean(offerError)}
-                  value={offerId}
-                  options={(offers.data ?? []).map((o) => ({ label: o.name, value: o.id }))}
-                  onChange={(e) => {
-                    setOfferId(e.target.value === '' ? '' : Number(e.target.value))
-                    // The previous landing belonged to the previous offer.
-                    setLandingId('')
-                  }}
-                />
-              </Field>
-
-              <Field label="Landing" htmlFor="landing">
-                <Select
-                  id="landing"
-                  placeholder={offerId === '' ? 'Choose an offer first' : 'Select a landing'}
-                  disabled={offerId === ''}
-                  value={landingId}
-                  options={(landings.data ?? []).map((l) => ({ label: l.name, value: l.id }))}
-                  onChange={(e) => setLandingId(e.target.value === '' ? '' : Number(e.target.value))}
-                />
-              </Field>
-            </div>
-
-            <div className={s.row}>
-              <Field label="Channel" htmlFor="channel">
-                <Input id="channel" placeholder="e.g. email" value={channel} onChange={(e) => setChannel(e.target.value)} />
-              </Field>
+            <section className={s.section}>
+              <h2 className={s.sectionTitle}>Campaign</h2>
 
               <Field
-                label="Sub id field"
-                hint="Query-string parameter carrying your own tracking id"
-                htmlFor="subid"
+                label="Campaign name"
+                hint="Only you see this — name it after the traffic you'll send"
+                error={nameError}
+                htmlFor="name"
               >
-                <Input id="subid" value={subId} onChange={(e) => setSubId(e.target.value)} />
+                <Input
+                  id="name"
+                  placeholder="e.g. Newsletter — eazycash"
+                  value={name}
+                  invalid={Boolean(nameError)}
+                  onChange={(e) => setName(e.target.value)}
+                  onBlur={(e) => void checkName(e.target.value)}
+                />
               </Field>
-            </div>
 
-            <Field label="Landing URL" htmlFor="landingUrl">
-              <Input
-                id="landingUrl"
-                placeholder="https://"
-                value={landingUrl}
-                onChange={(e) => setLandingUrl(e.target.value)}
-              />
-            </Field>
+              <div className={s.row}>
+                <Field
+                  label="Landing page"
+                  hint="Set from the landing page you picked"
+                  htmlFor="landing"
+                >
+                  <Input id="landing" value={selectedLanding?.name ?? ''} readOnly />
+                </Field>
+
+                <Field label="Channel" htmlFor="channel">
+                  <Input
+                    id="channel"
+                    placeholder="e.g. email"
+                    value={channel}
+                    onChange={(e) => setChannel(e.target.value)}
+                  />
+                </Field>
+              </div>
+
+              <div className={s.row}>
+                <Field
+                  label="Integration type"
+                  hint="How your traffic reaches the offer"
+                  htmlFor="integration"
+                >
+                  <Select
+                    id="integration"
+                    value={integrationType}
+                    options={[
+                      { label: 'Link', value: 'Link' },
+                      { label: 'JS form', value: 'JS form' },
+                      { label: 'API', value: 'API' },
+                    ]}
+                    onChange={(e) => setIntegrationType(e.target.value)}
+                  />
+                </Field>
+
+                <Field
+                  label="Landing URL override"
+                  hint="Leave empty to use the landing page above"
+                  htmlFor="landingUrl"
+                >
+                  <Input
+                    id="landingUrl"
+                    placeholder="https://"
+                    value={landingUrl}
+                    onChange={(e) => setLandingUrl(e.target.value)}
+                  />
+                </Field>
+              </div>
+            </section>
+
+            <section className={s.section}>
+              <h2 className={s.sectionTitle}>Tracking</h2>
+
+              <div className={s.row4}>
+                <Field label="subID 1" htmlFor="subid1">
+                  <Input
+                    id="subid1"
+                    placeholder="e.g. clickid"
+                    value={subId}
+                    onChange={(e) => setSubId(e.target.value)}
+                  />
+                </Field>
+
+                <Field label="subID 2" htmlFor="subid2">
+                  <Input
+                    id="subid2"
+                    placeholder="e.g. source"
+                    value={subId2}
+                    onChange={(e) => setSubId2(e.target.value)}
+                  />
+                </Field>
+
+                <Field label="subID 3" htmlFor="subid3">
+                  <Input
+                    id="subid3"
+                    placeholder="e.g. creative"
+                    value={subId3}
+                    onChange={(e) => setSubId3(e.target.value)}
+                  />
+                </Field>
+
+                <Field label="subID 4" htmlFor="subid4">
+                  <Input
+                    id="subid4"
+                    placeholder="optional"
+                    value={subId4}
+                    onChange={(e) => setSubId4(e.target.value)}
+                  />
+                </Field>
+              </div>
+              <p className={s.note}>
+                Name the query-string parameters your tracker uses. They ride along on every click
+                and come back on every postback.
+              </p>
+
+              <div className={s.linkPanel}>
+                <div className={s.linkPanelHead}>
+                  <span className={s.linkPanelTitle}>Tracking link</span>
+                  <Button
+                    type="button"
+                    size="small"
+                    onClick={updateTrackingLink}
+                    disabled={!linkBase}
+                  >
+                    Update tracking link
+                  </Button>
+                </div>
+
+                <div className={s.linkRow}>
+                  <Input
+                    id="trackingLink"
+                    aria-label="Tracking link"
+                    className={s.mono}
+                    value={displayLink}
+                    readOnly
+                  />
+                  <Button
+                    type="button"
+                    onClick={() => void copyTrackingLink()}
+                    disabled={!displayLink}
+                  >
+                    Copy
+                  </Button>
+                </div>
+
+                <p className={s.linkHint}>
+                  Send your traffic here. Your subIDs map to our v1–v4 parameters; your tracker
+                  fills the {'{…}'} tokens.
+                </p>
+              </div>
+            </section>
+
+            <section className={s.section}>
+              <h2 className={s.sectionTitle}>Postback</h2>
+
+              <Field
+                label="Postback URL"
+                hint="We call this server-to-server on every conversion. Leave empty to skip."
+                htmlFor="postbackUrl"
+              >
+                <Input
+                  id="postbackUrl"
+                  className={s.mono}
+                  placeholder="https://your-tracker.com/pb?cid={subid1}&payout={payout}"
+                  value={postbackUrl}
+                  onChange={(e) => setPostbackUrl(e.target.value)}
+                />
+              </Field>
+            </section>
 
             <div className={s.actions}>
               <Button type="submit" variant="primary" loading={save.pending}>
                 {isEdit ? 'Save changes' : 'Create campaign'}
               </Button>
-              <Link href={isEdit ? { pathname: '/campaign', query: { id: campaignId } } : { pathname: '/campaigns' }}>
+              <Link
+                href={
+                  isEdit
+                    ? { pathname: '/campaign', query: { id: campaignId } }
+                    : { pathname: '/campaigns' }
+                }
+              >
                 <Button>Cancel</Button>
               </Link>
             </div>

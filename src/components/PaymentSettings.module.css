@@ -1,3 +1,26 @@
+/* Eighteen payout fields are unreadable as one column; group them by who the
+   details belong to (you, then your bank) with hairlines between. */
+.section + .section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.sectionTitle {
+  margin: 0 0 16px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-400);
+}
+
+.actions {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
 .row2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

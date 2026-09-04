@@ -22,7 +22,7 @@ export interface QueryState<T> {
 export function useQuery<T>(
   fetcher: () => Promise<T>,
   deps: readonly unknown[] = [],
-  options: { enabled?: boolean } = {}
+  options: { enabled?: boolean } = {},
 ): QueryState<T> {
   const enabled = options.enabled ?? true
 
@@ -77,7 +77,10 @@ export interface MutationState<TArgs> {
 /** The write-side counterpart: tracks pending state and routes success/failure. */
 export function useMutation<TArgs, TResult>(
   action: (args: TArgs) => Promise<TResult>,
-  handlers: { onSuccess?: (result: TResult, args: TArgs) => void; onError?: (error: unknown) => void } = {}
+  handlers: {
+    onSuccess?: (result: TResult, args: TArgs) => void
+    onError?: (error: unknown) => void
+  } = {},
 ): MutationState<TArgs> {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<unknown>(null)

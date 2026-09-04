@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Lead Harbor">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#111111" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#111111" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- white tile with hairline border -->
+  <rect x="2" y="2" width="236" height="236" rx="50" fill="#ffffff" stroke="#d3d9dc" stroke-width="3"/>
+
+  <!-- light beam -->
+  <path d="M100 60 L212 38 L212 102 L100 78 Z" fill="url(#beam)"/>
+
+  <!-- lantern roof -->
+  <path d="M88 26 L70 50 L106 50 Z" fill="#111111"/>
+  <!-- lantern room with glazing bars -->
+  <rect x="72" y="54" width="32" height="24" rx="3" fill="#111111"/>
+  <line x1="80" y1="56" x2="80" y2="76" stroke="#ffffff" stroke-width="3.4"/>
+  <line x1="88" y1="56" x2="88" y2="76" stroke="#ffffff" stroke-width="3.4"/>
+  <line x1="96" y1="56" x2="96" y2="76" stroke="#ffffff" stroke-width="3.4"/>
+  <!-- gallery -->
+  <rect x="64" y="80" width="48" height="10" rx="4" fill="#111111"/>
+  <!-- tower (bottom tucks under the wave stroke) -->
+  <path d="M76 94 L100 94 L113 184 L63 184 Z" fill="#111111"/>
+
+  <!-- main wave: sweep under the tower, curl on the right -->
+  <path d="M22 172
+           C 66 190, 128 192, 168 180
+           C 190 173, 200 162, 202 148
+           C 203 139, 197 132, 189 133
+           C 181 134, 178 143, 183 149
+           C 187 154, 195 153, 198 148"
+        fill="none" stroke="#111111" stroke-width="11" stroke-linecap="round"/>
+  <!-- secondary wave stroke -->
+  <path d="M52 192 C 90 201, 128 201, 158 193"
+        fill="none" stroke="#111111" stroke-width="8" stroke-linecap="round"/>
+</svg>

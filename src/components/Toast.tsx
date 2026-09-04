@@ -34,7 +34,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       success: (text) => push(text, 'default'),
       error: (text) => push(text, 'error'),
     }),
-    [push]
+    [push],
   )
 
   return (

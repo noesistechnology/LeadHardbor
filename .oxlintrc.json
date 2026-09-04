@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+
+  "plugins": ["react", "nextjs", "typescript", "unicorn", "promise"],
+  "env": { "browser": true, "es2024": true },
+  "ignorePatterns": [".next", "out", "node_modules", "next-env.d.ts", "src/legal"],
+
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+
+    "nextjs/no-img-element": "off",
+
+    "unicorn/no-array-sort": "off",
+
+    "promise/always-return": "off",
+
+    "react/refs": "warn",
+
+    "react/set-state-in-effect": "warn"
+  }
+}

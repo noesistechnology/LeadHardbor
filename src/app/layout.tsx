@@ -4,8 +4,8 @@ import { ToastProvider } from '@/components/Toast'
 import '@/styles/globals.css'
 
 export const metadata: Metadata = {
-  title: 'Portal',
-  description: 'Portal publisher dashboard',
+  title: 'Lead Harbor',
+  description: 'Lead Harbor publisher dashboard',
   icons: { icon: '/favicon.ico' },
 }
 

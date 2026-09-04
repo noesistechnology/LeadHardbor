@@ -47,18 +47,25 @@ export default function EarningsChart({ labels, values, height = 300 }: Props) {
 
   if (!points.length) return null
 
-  const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')
+  const line = points
+    .map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+    .join(' ')
   const area = `${line} L${points[points.length - 1].x.toFixed(1)},${(PAD.top + plotHeight).toFixed(1)} L${points[0].x.toFixed(1)},${(PAD.top + plotHeight).toFixed(1)} Z`
 
   // Show at most ~8 x labels so they never collide.
   const labelStep = Math.max(1, Math.ceil(points.length / 8))
+  // Point markers help on a week or a month; on YTD they smother the line,
+  // so dense series only mark the hovered point.
+  const showDots = points.length <= 31
 
   return (
     <div style={{ position: 'relative' }}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         width="100%"
-        height={height}
+        // No fixed pixel height: the viewBox aspect ratio sizes the chart, so
+        // on a phone it shrinks with the card instead of floating in a 300px box.
+        style={{ display: 'block', height: 'auto' }}
         role="img"
         aria-label={`Earnings chart, maximum ${money(max)}`}
         onMouseLeave={() => setHover(null)}
@@ -80,36 +87,56 @@ export default function EarningsChart({ labels, values, height = 300 }: Props) {
               stroke="var(--line)"
               strokeWidth="1"
             />
-            <text x={PAD.left - 10} y={t.y + 4} textAnchor="end" fontSize="11" fill="var(--ink-400)">
+            <text
+              x={PAD.left - 10}
+              y={t.y + 4}
+              textAnchor="end"
+              fontSize="11"
+              fill="var(--ink-400)"
+            >
               {money(t.value)}
             </text>
           </g>
         ))}
 
         <path d={area} fill={`url(#${gradientId})`} />
-        <path d={line} fill="none" stroke="var(--green-500)" strokeWidth="2" strokeLinejoin="round" />
+        <path
+          d={line}
+          fill="none"
+          stroke="var(--green-500)"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+
+        {hover !== null && points[hover] && (
+          <line
+            x1={points[hover].x}
+            y1={PAD.top}
+            x2={points[hover].x}
+            y2={PAD.top + plotHeight}
+            stroke="var(--line-strong)"
+            strokeWidth="1"
+            strokeDasharray="3 3"
+          />
+        )}
 
         {points.map((p, i) => (
           <g key={`${p.label}-${i}`}>
             {i % labelStep === 0 && (
-              <text
-                x={p.x}
-                y={height - 8}
-                textAnchor="middle"
-                fontSize="11"
-                fill="var(--ink-400)"
-              >
+              <text x={p.x} y={height - 8} textAnchor="middle" fontSize="11" fill="var(--ink-400)">
                 {p.label}
               </text>
             )}
-            <circle
-              cx={p.x}
-              cy={p.y}
-              r={hover === i ? 5 : 3}
-              fill="var(--surface)"
-              stroke="var(--green-500)"
-              strokeWidth="2"
-            />
+            {(showDots || hover === i) && (
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r={hover === i ? 5 : 3}
+                fill="var(--surface)"
+                stroke="var(--green-500)"
+                strokeWidth="2"
+              />
+            )}
             {/* Invisible wide target so hovering does not demand pixel accuracy. */}
             <rect
               x={p.x - Math.max(plotWidth / points.length / 2, 6)}

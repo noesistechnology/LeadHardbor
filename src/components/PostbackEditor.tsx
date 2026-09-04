@@ -47,7 +47,7 @@ export default function PostbackEditor({ campaignId }: { campaignId?: number }) 
 
   const postbacks = useQuery(
     () => (campaignId ? postbackApi.getByCampaignId(campaignId) : postbackApi.getBySourceId()),
-    [campaignId]
+    [campaignId],
   )
 
   function reset() {
@@ -78,7 +78,7 @@ export default function PostbackEditor({ campaignId }: { campaignId?: number }) 
         postbacks.refresh()
       },
       onError: (e) => toast.error(errorMessage(e, 'Could not save the postback')),
-    }
+    },
   )
 
   const remove = useMutation(
@@ -90,12 +90,17 @@ export default function PostbackEditor({ campaignId }: { campaignId?: number }) 
         postbacks.refresh()
       },
       onError: (e) => toast.error(errorMessage(e, 'Could not remove the postback')),
-    }
+    },
   )
 
   const columns: Array<Column<Postback>> = [
     { key: 'link', title: 'Link', render: (r) => <span className={s.link}>{r.link}</span> },
-    { key: 'methodId', title: 'Method', width: 90, render: (r) => methodLabels[r.methodId] ?? r.methodId },
+    {
+      key: 'methodId',
+      title: 'Method',
+      width: 90,
+      render: (r) => methodLabels[r.methodId] ?? r.methodId,
+    },
     {
       key: 'statusId',
       title: 'Fires on',

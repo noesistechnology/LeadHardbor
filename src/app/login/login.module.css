@@ -7,7 +7,12 @@
   gap: 24px;
   padding: 24px;
   /* A soft wash rather than flat grey, so the white card lifts off the page. */
-  background: radial-gradient(120% 120% at 50% 0%, #ffffff 0%, var(--canvas-tint) 55%, #e6ecea 100%);
+  background: radial-gradient(
+    120% 120% at 50% 0%,
+    #ffffff 0%,
+    var(--canvas-tint) 55%,
+    #e6ecea 100%
+  );
 }
 
 .card {
@@ -31,23 +36,6 @@
 .head p {
   margin: 0;
   color: var(--ink-400);
-}
-
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 24px 0;
-  color: var(--ink-400);
-  font-size: 13px;
-}
-
-.divider::before,
-.divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--line);
 }
 
 .row {

@@ -26,7 +26,7 @@ export default function ContactsPage() {
         router.replace('/login')
       },
       onError: (e) => toast.error(errorMessage(e, 'Could not send your message')),
-    }
+    },
   )
 
   return (
@@ -45,7 +45,12 @@ export default function ContactsPage() {
           style={{ marginTop: 20 }}
         >
           <Field label="Your name">
-            <Input inputSize="large" value={firstname} onChange={(e) => setFirstname(e.target.value)} required />
+            <Input
+              inputSize="large"
+              value={firstname}
+              onChange={(e) => setFirstname(e.target.value)}
+              required
+            />
           </Field>
           <Field label="Email">
             <Input
@@ -57,7 +62,12 @@ export default function ContactsPage() {
             />
           </Field>
           <Field label="Message">
-            <Textarea rows={5} value={message} onChange={(e) => setMessage(e.target.value)} required />
+            <Textarea
+              rows={5}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              required
+            />
           </Field>
           <Button type="submit" variant="primary" size="large" block loading={send.pending}>
             Send

@@ -1,7 +1,13 @@
 'use client'
 
 import { useId, useState } from 'react'
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import type {
+  ButtonHTMLAttributes,
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from 'react'
 import s from './ui.module.css'
 
 const cx = (...parts: unknown[]) => parts.filter((p) => typeof p === 'string' && p).join(' ')
@@ -62,7 +68,7 @@ export function Button({
         size === 'small' && s.small,
         size === 'large' && s.large,
         block && s.block,
-        className
+        className,
       )}
       disabled={disabled || loading}
       {...rest}
@@ -96,7 +102,11 @@ export function Field({
         </label>
       )}
       {children}
-      {error ? <div className={s.error}>{error}</div> : hint ? <div className={s.hint}>{hint}</div> : null}
+      {error ? (
+        <div className={s.error}>{error}</div>
+      ) : hint ? (
+        <div className={s.hint}>{hint}</div>
+      ) : null}
     </div>
   )
 }
@@ -115,7 +125,7 @@ export function Input({ invalid, icon, inputSize = 'medium', className, ...rest 
         inputSize === 'large' && s.controlLarge,
         invalid && s.controlInvalid,
         icon && s.withIcon,
-        className
+        className,
       )}
       {...rest}
     />
@@ -144,7 +154,7 @@ export function PasswordInput({ invalid, icon, inputSize = 'medium', ...rest }: 
           s.control,
           inputSize === 'large' && s.controlLarge,
           invalid && s.controlInvalid,
-          icon && s.withIcon
+          icon && s.withIcon,
         )}
         style={{ paddingRight: 62 }}
         {...rest}
@@ -306,11 +316,37 @@ export function Spinner() {
   return <span className={s.spinner} role="status" aria-label="Loading" />
 }
 
-export function Stat({ label, value }: { label: ReactNode; value: ReactNode }) {
+export function Stat({
+  label,
+  value,
+  delta,
+  deltaTitle = 'vs yesterday',
+  note,
+}: {
+  label: ReactNode
+  value: ReactNode
+  /** Fractional change vs a reference period (0.12 = +12%). Omit / non-finite → no delta shown. */
+  delta?: number | null
+  deltaTitle?: string
+  /** Small muted line under the value — the terms behind a date, the basis of a figure. */
+  note?: ReactNode
+}) {
+  const showDelta = typeof delta === 'number' && Number.isFinite(delta)
+  const up = (delta ?? 0) >= 0
   return (
     <div className={s.stat}>
       <span className={s.statLabel}>{label}</span>
       <span className={s.statValue}>{value}</span>
+      {showDelta && (
+        <span
+          className={cx(s.statDelta, up ? s.statDeltaUp : s.statDeltaDown)}
+          title={deltaTitle}
+          aria-label={`${up ? 'up' : 'down'} ${Math.abs((delta as number) * 100).toFixed(1)}% ${deltaTitle}`}
+        >
+          {up ? '▲' : '▼'} {Math.abs((delta as number) * 100).toFixed(1)}%
+        </span>
+      )}
+      {note && <span className={s.statNote}>{note}</span>}
     </div>
   )
 }

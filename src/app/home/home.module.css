@@ -16,6 +16,11 @@
   gap: 24px 16px;
 }
 
+.todayDate {
+  color: var(--ink-400);
+  font-size: 13px;
+}
+
 .payout {
   margin: 8px 0 0;
   color: var(--ink-400);

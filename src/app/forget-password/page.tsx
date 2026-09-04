@@ -12,8 +12,8 @@ import s from './forget.module.css'
 const strongPassword = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$/
 
 /**
- * Three server round-trips, same as the Angular forgot-password module:
- * send a code to the address, verify the code, then set the new password.
+ * Three server round-trips: send a code to the address, verify the code, then
+ * set the new password.
  *
  * The route keeps the original 'forget-password' spelling — existing emails and
  * links point at it.
@@ -61,7 +61,11 @@ export default function ForgetPasswordPage() {
           <li className={step === 2 ? s.active : undefined}>New password</li>
         </ol>
 
-        {error && <Alert type="error" style={{ marginBottom: 16 }}>{error}</Alert>}
+        {error && (
+          <Alert type="error" style={{ marginBottom: 16 }}>
+            {error}
+          </Alert>
+        )}
 
         {step === 0 && (
           <form
@@ -95,7 +99,12 @@ export default function ForgetPasswordPage() {
           >
             <p className={s.hint}>We sent a verification code to {email}.</p>
             <Field label="Verification code">
-              <Input inputSize="large" autoFocus value={code} onChange={(e) => setCode(e.target.value)} />
+              <Input
+                inputSize="large"
+                autoFocus
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+              />
             </Field>
             <Button type="submit" variant="primary" size="large" block loading={checkCode.pending}>
               Verify

@@ -4,9 +4,9 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/components/AuthProvider'
-import GoogleSignInButton from '@/components/GoogleSignInButton'
 import { Alert, Button, Checkbox, Field, Input, PasswordInput } from '@/components/ui'
 import { errorCode } from '@/lib/http'
+import { DEMO_CREDENTIALS, MOCK_ENABLED } from '@/lib/mock'
 import s from './login.module.css'
 
 // The API distinguishes these three cases; each needs its own wording, the same
@@ -21,16 +21,17 @@ export default function LoginPage() {
   const router = useRouter()
   const { signIn } = useAuth()
 
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  // In demo mode the only working credentials are pre-filled; a real back-end
+  // (NEXT_PUBLIC_MOCK_API=0) always starts with an empty form.
+  const [email, setEmail] = useState(MOCK_ENABLED ? DEMO_CREDENTIALS.email : '')
+  const [password, setPassword] = useState(MOCK_ENABLED ? DEMO_CREDENTIALS.password : '')
   const [remember, setRemember] = useState(true)
   const [touched, setTouched] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const emailError = touched && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-    ? 'Enter a valid email address'
-    : undefined
+  const emailError =
+    touched && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'Enter a valid email address' : undefined
   const passwordError = touched && !password ? 'Password is required' : undefined
 
   async function onSubmit(event: React.FormEvent) {
@@ -54,19 +55,16 @@ export default function LoginPage() {
     <div className={s.page}>
       <div className={s.card}>
         <div className={s.head}>
-          <img src="/portal-logo.svg" alt="Portal" width={132} height={98} />
+          <img src="/leadharbor-logo.svg" alt="Lead Harbor" width={92} height={92} />
           <h2>Welcome back</h2>
-          <p>Sign in to your Portal account</p>
+          <p>Sign in to your Lead Harbor account</p>
         </div>
 
-        {error && <Alert type="error" style={{ marginBottom: 20 }}>{error}</Alert>}
-
-
-        <GoogleSignInButton />
-
-        <div className={s.divider}>
-          <span>or sign in with email</span>
-        </div>
+        {error && (
+          <Alert type="error" style={{ marginBottom: 20 }}>
+            {error}
+          </Alert>
+        )}
 
         <form onSubmit={onSubmit} noValidate>
           <Field error={emailError} htmlFor="email">
@@ -108,7 +106,10 @@ export default function LoginPage() {
         </form>
 
         <p className={s.foot}>
-          Not a member? <Link href="/register"><strong>Sign up now</strong></Link>
+          Not a member?{' '}
+          <Link href="/register">
+            <strong>Sign up now</strong>
+          </Link>
         </p>
       </div>
 
@@ -129,7 +130,12 @@ function MailIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
       <rect x="1.5" y="3" width="13" height="10" rx="2" stroke="currentColor" strokeWidth="1.4" />
-      <path d="m2.5 4.5 5.5 4 5.5-4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="m2.5 4.5 5.5 4 5.5-4"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
     </svg>
   )
 }

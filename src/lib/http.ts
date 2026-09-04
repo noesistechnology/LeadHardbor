@@ -53,7 +53,7 @@ function buildUrl(path: string, query?: Query): string {
 async function request<T>(
   method: string,
   path: string,
-  options: { body?: unknown; query?: Query } = {}
+  options: { body?: unknown; query?: Query } = {},
 ): Promise<T> {
   // Demo mode short-circuits before any network call. Off unless the build was
   // made with NEXT_PUBLIC_MOCK_API=1.
@@ -62,7 +62,7 @@ async function request<T>(
       ? Object.fromEntries(
           Object.entries(options.query)
             .filter(([, v]) => v !== undefined && v !== null)
-            .map(([k, v]) => [k, String(v)])
+            .map(([k, v]) => [k, String(v)]),
         )
       : undefined
 
